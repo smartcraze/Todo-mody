@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"log"
 	"os"
+	"strconv"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
 
@@ -40,7 +41,7 @@ func main() {
 	defer m.Close()
 
 	if len(os.Args) < 2 {
-		log.Fatal("migration command required: up or down")
+		log.Fatal("migration command required: up, down, or force <version>")
 	}
 
 	switch os.Args[1] {
@@ -49,6 +50,18 @@ func main() {
 
 	case "down":
 		err = m.Steps(-1)
+
+	case "force":
+		if len(os.Args) < 3 {
+			log.Fatal("force command requires a migration version")
+		}
+
+		version, parseErr := strconv.Atoi(os.Args[2])
+		if parseErr != nil {
+			log.Fatalf("invalid migration version %q: %v", os.Args[2], parseErr)
+		}
+
+		err = m.Force(version)
 
 	default:
 		log.Fatalf("unknown migration command: %s", os.Args[1])
