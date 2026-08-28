@@ -1,0 +1,3 @@
+ALTER TABLE todos
+DROP COLUMN IF EXISTS description,
+DROP COLUMN IF EXISTS due_date;

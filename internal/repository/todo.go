@@ -19,7 +19,7 @@ func NewTodoRepository(db *sql.DB) *TodoRepository {
 
 func (r *TodoRepository) GetTodos() ([]models.Todo, error) {
 	rows, err := r.db.Query(`
-		SELECT id, title, completed, created_at, updated_at
+		SELECT id, title, description, completed, created_at, updated_at
 		FROM todos
 		ORDER BY id
 	`)
@@ -34,6 +34,7 @@ func (r *TodoRepository) GetTodos() ([]models.Todo, error) {
 		if err := rows.Scan(
 			&todo.ID,
 			&todo.Title,
+			&todo.Description,
 			&todo.Completed,
 			&todo.CreatedAt,
 			&todo.UpdatedAt,

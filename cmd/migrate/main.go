@@ -4,7 +4,6 @@ import (
 	"database/sql"
 	"log"
 	"os"
-	"strconv"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
 
@@ -16,6 +15,7 @@ import (
 )
 
 func main() {
+
 	cfg := config.MustLoad()
 
 	db, err := sql.Open("pgx", cfg.DatabaseURL)
@@ -37,39 +37,26 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-
 	defer m.Close()
 
 	if len(os.Args) < 2 {
-		log.Fatal("migration command required: up, down, or force <version>")
+		log.Fatal("use: up or down")
 	}
 
 	switch os.Args[1] {
 	case "up":
-		err = m.Steps(1)
+		err = m.Up()
 
 	case "down":
-		err = m.Steps(-1)
-
-	case "force":
-		if len(os.Args) < 3 {
-			log.Fatal("force command requires a migration version")
-		}
-
-		version, parseErr := strconv.Atoi(os.Args[2])
-		if parseErr != nil {
-			log.Fatalf("invalid migration version %q: %v", os.Args[2], parseErr)
-		}
-
-		err = m.Force(version)
+		err = m.Down()
 
 	default:
-		log.Fatalf("unknown migration command: %s", os.Args[1])
+		log.Fatal("use: up or down")
 	}
 
 	if err != nil && err != migrate.ErrNoChange {
 		log.Fatal(err)
 	}
 
-	log.Println("Migration completed successfully")
+	log.Println("Migration completed")
 }
