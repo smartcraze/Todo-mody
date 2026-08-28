@@ -45,10 +45,10 @@ func main() {
 
 	switch os.Args[1] {
 	case "up":
-		err = m.Up()
+		err = m.Steps(1)
 
 	case "down":
-		err = m.Down()
+		err = m.Steps(-1)
 
 	default:
 		log.Fatal("use: up or down")
